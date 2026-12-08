@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "envelope.json",
+  "title": "Envelope",
+  "description": "Envelope comum a todas as mensagens do sistema. O conteúdo específico de cada tipo vai em payload.",
+  "type": "object",
+  "required": ["messageId", "correlationId", "type", "version", "occurredAt", "payload"],
+  "additionalProperties": false,
+  "properties": {
+    "messageId": {
+      "description": "Identificador único desta mensagem. É a chave de idempotência: o consumidor grava esse valor em mensagens_processadas na mesma transação do efeito. Reenvios da mesma mensagem (outbox, reentrega da SQS) mantêm o mesmo messageId.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlationId": {
+      "description": "Liga todas as mensagens de uma mesma saga. Sempre igual ao matriculaId.",
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "description": "Tipo da mensagem. Define o schema do payload.",
+      "type": "string",
+      "enum": [
+        "ReservarVaga",
+        "CobrarTaxa",
+        "EstornarCobranca",
+        "VagaReservada",
+        "VagaRecusada",
+        "CobrancaAprovada",
+        "CobrancaRecusada",
+        "MatriculaConfirmada",
+        "MatriculaCancelada"
+      ]
+    },
+    "version": {
+      "description": "Versão do schema do payload para este type.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "occurredAt": {
+      "description": "Momento em que o fato aconteceu (UTC, ISO 8601).",
+      "type": "string",
+      "format": "date-time"
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "profiles": {
+    "Matricula (debug local)": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:8080",
+      "environmentVariables": {
+        "AWS_ENDPOINT_URL": "http://localhost:4566",
+        "AWS_REGION": "us-east-1",
+        "AWS_ACCESS_KEY_ID": "test",
+        "AWS_SECRET_ACCESS_KEY": "test",
+        "FILA_ENTRADA": "matricula",
+        "FILA_TURMAS": "turmas",
+        "FILA_FINANCEIRO": "financeiro",
+        "TOPICO_EVENTOS_ARN": "arn:aws:sns:us-east-1:000000000000:matricula-eventos",
+        "SEGREDO_DB": "matricula/db-local",
+        "PRAZO_PAGAMENTO_S": "15",
+        "VALOR_TAXA": "150.00"
+      }
+    }
+  }
+}

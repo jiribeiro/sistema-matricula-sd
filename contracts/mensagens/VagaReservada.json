@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "VagaReservada.json",
+  "title": "VagaReservada v1",
+  "description": "Resposta. Turmas -> Matrícula (fila matricula). A vaga foi reservada e fica presa até MatriculaConfirmada ou MatriculaCancelada.",
+  "allOf": [{ "$ref": "../envelope.json" }],
+  "properties": {
+    "type": { "const": "VagaReservada" },
+    "version": { "const": 1 },
+    "payload": {
+      "type": "object",
+      "required": ["matriculaId", "turmaId"],
+      "additionalProperties": false,
+      "properties": {
+        "matriculaId": { "type": "string", "minLength": 1 },
+        "turmaId": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

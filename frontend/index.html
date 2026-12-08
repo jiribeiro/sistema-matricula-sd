@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema de Matrícula</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Sistema de Matrícula</h1>
+      <p class="sub">Turmas, vagas e matrículas, atualizados a cada segundo</p>
+    </div>
+    <div class="status">
+      <span id="status-matricula" class="ponto">Matrícula</span>
+      <span id="status-turmas" class="ponto">Turmas</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="coluna-esquerda">
+      <section class="painel">
+        <h2>Turmas</h2>
+        <table>
+          <thead><tr><th>Turma</th><th>Vagas</th></tr></thead>
+          <tbody id="lista-turmas"></tbody>
+        </table>
+
+        <h3>Nova turma</h3>
+        <form id="form-turma" class="form">
+          <input id="turma-id" placeholder="Código (ex.: SD-2027-1)" required>
+          <input id="turma-nome" placeholder="Nome (ex.: Sistemas Distribuídos)" required>
+          <input id="turma-vagas" type="number" min="1" max="1000" placeholder="Vagas" required>
+          <button type="submit">Criar turma</button>
+        </form>
+        <p id="msg-turma" class="mensagem"></p>
+      </section>
+
+      <section class="painel">
+        <h2>Nova matrícula</h2>
+        <form id="form-matricula" class="form">
+          <input id="aluno-id" placeholder="Aluno (ex.: aluno-1)" required>
+          <select id="turma-escolhida" required></select>
+          <button type="submit">Matricular</button>
+        </form>
+        <p id="msg-matricula" class="mensagem"></p>
+      </section>
+    </div>
+
+    <section class="painel coluna-direita">
+      <div class="titulo-linha">
+        <h2>Matrículas</h2>
+        <select id="filtro-turma"><option value="">Todas as turmas</option></select>
+      </div>
+      <div class="contadores">
+        <div class="contador aguardando"><span id="qtd-aguardando">0</span> aguardando</div>
+        <div class="contador confirmada"><span id="qtd-confirmada">0</span> confirmadas</div>
+        <div class="contador cancelada"><span id="qtd-cancelada">0</span> canceladas</div>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Matrícula</th><th>Aluno</th><th>Turma</th><th>Situação</th><th>Atualizada</th></tr></thead>
+        <tbody id="lista-matriculas"></tbody>
+      </table>
+      <p class="rodape">Mostra as 200 matrículas mais recentes.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

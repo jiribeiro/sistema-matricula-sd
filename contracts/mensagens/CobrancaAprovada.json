@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "CobrancaAprovada.json",
+  "title": "CobrancaAprovada v1",
+  "description": "Resposta. Financeiro -> Matrícula (fila matricula). A taxa foi cobrada. Pode chegar depois do prazo; nesse caso a Matrícula responde com EstornarCobranca.",
+  "allOf": [{ "$ref": "../envelope.json" }],
+  "properties": {
+    "type": { "const": "CobrancaAprovada" },
+    "version": { "const": 1 },
+    "payload": {
+      "type": "object",
+      "required": ["matriculaId", "cobrancaId", "valor"],
+      "additionalProperties": false,
+      "properties": {
+        "matriculaId": { "type": "string", "minLength": 1 },
+        "cobrancaId": { "type": "string", "minLength": 1 },
+        "valor": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}

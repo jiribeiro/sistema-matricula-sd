@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "CobrarTaxa.json",
+  "title": "CobrarTaxa v1",
+  "description": "Comando. Matrícula -> Financeiro (fila financeiro). Pede a cobrança da taxa de matrícula. O matriculaId é a chave de idempotência da cobrança.",
+  "allOf": [{ "$ref": "../envelope.json" }],
+  "properties": {
+    "type": { "const": "CobrarTaxa" },
+    "version": { "const": 1 },
+    "payload": {
+      "type": "object",
+      "required": ["matriculaId", "alunoId", "valor"],
+      "additionalProperties": false,
+      "properties": {
+        "matriculaId": { "type": "string", "minLength": 1 },
+        "alunoId": { "type": "string", "minLength": 1 },
+        "valor": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}

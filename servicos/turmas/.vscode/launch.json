@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Turmas (debug local)",
+      "request": "launch",
+      "mainClass": "turmas.Main",
+      "projectName": "turmas",
+      "env": {
+        "AWS_ENDPOINT_URL": "http://localhost:4566",
+        "AWS_REGION": "us-east-1",
+        "AWS_ACCESS_KEY_ID": "test",
+        "AWS_SECRET_ACCESS_KEY": "test",
+        "FILA_ENTRADA": "turmas",
+        "FILA_MATRICULA": "matricula",
+        "SEGREDO_DB": "turmas/db-local",
+        "PORTA": "8082"
+      }
+    }
+  ]
+}

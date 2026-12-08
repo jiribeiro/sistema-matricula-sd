@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ReservarVaga.json",
+  "title": "ReservarVaga v1",
+  "description": "Comando. Matrícula -> Turmas (fila turmas). Pede a reserva de uma vaga na turma.",
+  "allOf": [{ "$ref": "../envelope.json" }],
+  "properties": {
+    "type": { "const": "ReservarVaga" },
+    "version": { "const": 1 },
+    "payload": {
+      "type": "object",
+      "required": ["matriculaId", "alunoId", "turmaId"],
+      "additionalProperties": false,
+      "properties": {
+        "matriculaId": { "type": "string", "minLength": 1 },
+        "alunoId": { "type": "string", "minLength": 1 },
+        "turmaId": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

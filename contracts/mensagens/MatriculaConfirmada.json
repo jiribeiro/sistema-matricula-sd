@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "MatriculaConfirmada.json",
+  "title": "MatriculaConfirmada v1",
+  "description": "Evento. Publicado pela Matrícula no tópico SNS matricula-eventos. Consumido por Turmas (efetiva a reserva) e Financeiro (emite o comprovante de matrícula no S3).",
+  "allOf": [{ "$ref": "../envelope.json" }],
+  "properties": {
+    "type": { "const": "MatriculaConfirmada" },
+    "version": { "const": 1 },
+    "payload": {
+      "type": "object",
+      "required": ["matriculaId", "alunoId", "turmaId"],
+      "additionalProperties": false,
+      "properties": {
+        "matriculaId": { "type": "string", "minLength": 1 },
+        "alunoId": { "type": "string", "minLength": 1 },
+        "turmaId": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

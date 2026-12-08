@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+
+# Java
+target/
+.idea/
+*.class
+
+# Python
+__pycache__/
+.venv/
+venv/
+*.pyc
+
+# Editor / SO
+**/.vscode/*
+!**/.vscode/launch.json
+.DS_Store
+Thumbs.db
+
+# Word temporários
+~$*

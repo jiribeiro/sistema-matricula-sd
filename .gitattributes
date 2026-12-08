@@ -1,0 +1,3 @@
+# Scripts rodam dentro de contêineres Linux: sempre LF, mesmo no Windows.
+*.sh text eol=lf
+*.sql text eol=lf

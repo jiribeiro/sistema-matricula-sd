@@ -1,0 +1,149 @@
+name: matricula
+
+x-aws-env: &aws-env
+  AWS_ENDPOINT_URL: http://ministack:4566
+  AWS_REGION: us-east-1
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: test
+  AWS_SECRET_ACCESS_KEY: test
+
+x-turmas-base: &turmas-base
+  profiles: ["servicos"]
+  build: ./servicos/turmas
+  image: matricula-turmas
+  environment:
+    <<: *aws-env
+    FILA_ENTRADA: turmas
+    FILA_MATRICULA: matricula
+    SEGREDO_DB: turmas/db
+  depends_on:
+    init:
+      condition: service_completed_successfully
+    db-turmas:
+      condition: service_healthy
+
+x-postgres: &postgres
+  image: postgres:16-alpine
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+services:
+  ministack:
+    image: ministackorg/ministack
+    ports:
+      - "4566:4566"
+    environment:
+      MINISTACK_HOST: ministack
+      PERSIST_STATE: "1"
+      STATE_DIR: /data
+    volumes:
+      - ministack-data:/data
+    stop_grace_period: 40s
+
+  init:
+    image: amazon/aws-cli
+    environment: *aws-env
+    entrypoint: ["/bin/sh", "/infra/init.sh"]
+    volumes:
+      - ./infra:/infra:ro
+    depends_on:
+      - ministack
+
+  db-matricula:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: matricula
+      POSTGRES_USER: matricula
+      POSTGRES_PASSWORD: matricula-local
+    ports:
+      - "5441:5432"
+    volumes:
+      - ./servicos/matricula/db:/docker-entrypoint-initdb.d:ro
+
+  db-turmas:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: turmas
+      POSTGRES_USER: turmas
+      POSTGRES_PASSWORD: turmas-local
+    ports:
+      - "5442:5432"
+    volumes:
+      - ./servicos/turmas/db:/docker-entrypoint-initdb.d:ro
+
+  db-financeiro:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: financeiro
+      POSTGRES_USER: financeiro
+      POSTGRES_PASSWORD: financeiro-local
+    ports:
+      - "5443:5432"
+    volumes:
+      - ./servicos/financeiro/db:/docker-entrypoint-initdb.d:ro
+
+  matricula:
+    profiles: ["servicos"]
+    build: ./servicos/matricula
+    environment:
+      <<: *aws-env
+      FILA_ENTRADA: matricula
+      FILA_TURMAS: turmas
+      FILA_FINANCEIRO: financeiro
+      TOPICO_EVENTOS_ARN: arn:aws:sns:us-east-1:000000000000:matricula-eventos
+      SEGREDO_DB: matricula/db
+      PRAZO_PAGAMENTO_S: ${PRAZO_PAGAMENTO_S:-15}
+      VALOR_TAXA: "150.00"
+    ports:
+      - "8080:8080"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      db-matricula:
+        condition: service_healthy
+
+  turmas:
+    <<: *turmas-base
+    ports:
+      - "8082:8080"
+
+  turmas-replica:
+    <<: *turmas-base
+    deploy:
+      replicas: 0
+
+  financeiro:
+    profiles: ["servicos"]
+    build: ./servicos/financeiro
+    environment:
+      <<: *aws-env
+      FILA_ENTRADA: financeiro
+      FILA_MATRICULA: matricula
+      BUCKET_COMPROVANTES: matricula-comprovantes
+      SEGREDO_DB: financeiro/db
+      GATEWAY_LATENCIA_MS: ${GATEWAY_LATENCIA_MS:-1000}
+      GATEWAY_TAXA_FALHA: ${GATEWAY_TAXA_FALHA:-0}
+    deploy:
+      replicas: 2
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      db-financeiro:
+        condition: service_healthy
+
+  frontend:
+    profiles: ["servicos"]
+    image: nginx:alpine
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - matricula
+      - turmas
+
+volumes:
+  ministack-data:

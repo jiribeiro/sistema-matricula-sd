@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "EstornarCobranca.json",
+  "title": "EstornarCobranca v1",
+  "description": "Comando (compensação). Matrícula -> Financeiro (fila financeiro). Enviado quando uma CobrancaAprovada chega depois que a matrícula já foi cancelada (cenário F7).",
+  "allOf": [{ "$ref": "../envelope.json" }],
+  "properties": {
+    "type": { "const": "EstornarCobranca" },
+    "version": { "const": 1 },
+    "payload": {
+      "type": "object",
+      "required": ["matriculaId", "cobrancaId", "motivo"],
+      "additionalProperties": false,
+      "properties": {
+        "matriculaId": { "type": "string", "minLength": 1 },
+        "cobrancaId": { "type": "string", "minLength": 1 },
+        "motivo": { "type": "string", "enum": ["SEM_VAGAS", "TURMA_INEXISTENTE", "COBRANCA_RECUSADA", "PRAZO_EXPIRADO"] }
+      }
+    }
+  }
+}

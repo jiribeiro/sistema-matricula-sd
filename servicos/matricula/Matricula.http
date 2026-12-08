@@ -1,0 +1,33 @@
+@api = http://localhost:8080
+
+###
+GET {{api}}/health
+
+###
+POST {{api}}/matriculas
+Content-Type: application/json
+
+{
+  "alunoId": "aluno-debug-1",
+  "turmaId": "COLOQUE-O-CODIGO-DA-TURMA"
+}
+
+###
+GET {{api}}/matriculas/mat-xxxxxxxx
+
+###
+POST {{api}}/matriculas
+Content-Type: application/json
+
+{
+  "alunoId": "aluno-debug-2",
+  "turmaId": "NAO-EXISTE"
+}
+
+###
+POST {{api}}/matriculas
+Content-Type: application/json
+
+{
+  "alunoId": "aluno-debug-3"
+}

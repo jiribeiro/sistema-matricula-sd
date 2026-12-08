@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "VagaRecusada.json",
+  "title": "VagaRecusada v1",
+  "description": "Resposta. Turmas -> Matrícula (fila matricula). Não foi possível reservar a vaga.",
+  "allOf": [{ "$ref": "../envelope.json" }],
+  "properties": {
+    "type": { "const": "VagaRecusada" },
+    "version": { "const": 1 },
+    "payload": {
+      "type": "object",
+      "required": ["matriculaId", "turmaId", "motivo"],
+      "additionalProperties": false,
+      "properties": {
+        "matriculaId": { "type": "string", "minLength": 1 },
+        "turmaId": { "type": "string", "minLength": 1 },
+        "motivo": { "type": "string", "enum": ["SEM_VAGAS", "TURMA_INEXISTENTE"] }
+      }
+    }
+  }
+}

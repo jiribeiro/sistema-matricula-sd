@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "CobrancaRecusada.json",
+  "title": "CobrancaRecusada v1",
+  "description": "Resposta. Financeiro -> Matrícula (fila matricula). A cobrança não foi feita; a Matrícula cancela e libera a vaga (cenário F1).",
+  "allOf": [{ "$ref": "../envelope.json" }],
+  "properties": {
+    "type": { "const": "CobrancaRecusada" },
+    "version": { "const": 1 },
+    "payload": {
+      "type": "object",
+      "required": ["matriculaId", "motivo"],
+      "additionalProperties": false,
+      "properties": {
+        "matriculaId": { "type": "string", "minLength": 1 },
+        "motivo": { "type": "string", "enum": ["RECUSADA", "GATEWAY_INDISPONIVEL"] }
+      }
+    }
+  }
+}

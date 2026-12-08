@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "MatriculaCancelada.json",
+  "title": "MatriculaCancelada v1",
+  "description": "Evento. Publicado pela Matrícula no tópico SNS matricula-eventos. Consumido por Turmas (libera a vaga, se houver reserva) e Financeiro (emite o comprovante de cancelamento no S3).",
+  "allOf": [{ "$ref": "../envelope.json" }],
+  "properties": {
+    "type": { "const": "MatriculaCancelada" },
+    "version": { "const": 1 },
+    "payload": {
+      "type": "object",
+      "required": ["matriculaId", "alunoId", "turmaId", "motivo"],
+      "additionalProperties": false,
+      "properties": {
+        "matriculaId": { "type": "string", "minLength": 1 },
+        "alunoId": { "type": "string", "minLength": 1 },
+        "turmaId": { "type": "string", "minLength": 1 },
+        "motivo": { "type": "string", "enum": ["SEM_VAGAS", "TURMA_INEXISTENTE", "COBRANCA_RECUSADA", "PRAZO_EXPIRADO"] }
+      }
+    }
+  }
+}
