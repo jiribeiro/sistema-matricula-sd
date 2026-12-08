@@ -7,6 +7,60 @@ cobra a taxa de matrícula num gateway de pagamento lento e instável e, no fim,
 confirma ou desfaz tudo. São 3 microsserviços em 2 linguagens (C# e Java), que conversam
 por mensageria assíncrona e usam serviços de nuvem da AWS, emulados localmente pelo MiniStack.
 
+## Como subir o ambiente
+
+### Pré-requisitos
+
+- **Docker Desktop** instalado e aberto.
+- **Git**. Para rodar os scripts de [demo/](demo) no Windows, use o Git Bash.
+- **Portas livres:** 3000 (tela), 4566 (MiniStack), 5441 a 5443 (bancos), 8080 (Matrícula) e 8082 (Turmas).
+
+### 1. Baixar o código
+
+```sh
+git clone https://github.com/jiribeiro/sistema-matricula-sd.git
+cd sistema-matricula-sd
+```
+
+### 2. Subir tudo
+
+```sh
+docker compose up -d --build
+```
+
+Na primeira vez leva alguns minutos, porque baixa as imagens e compila os 3 serviços. O comando sobe, nesta ordem:
+
+1. O **MiniStack**, que emula a AWS na porta 4566.
+2. O **init**, que roda o [infra/init.sh](infra/init.sh): cria as filas, as DLQs, o tópico, o bucket e os segredos, e termina.
+3. Os **3 bancos** Postgres, já com as tabelas.
+4. Os **3 serviços**: Matrícula, Turmas e as 2 réplicas do Financeiro.
+5. O **front-end**.
+
+### 3. Conferir que subiu
+
+```sh
+docker compose ps
+```
+
+Tudo deve estar `Up`, menos o `init`, que aparece como `Exited (0)`. É normal: ele só cria a infraestrutura e termina.
+
+### 4. Usar
+
+- Abra a tela em **http://localhost:3000**.
+- O banco começa **sem turmas**: crie uma turma pela tela e depois faça uma matrícula.
+- Para acompanhar os logs dos serviços:
+
+```sh
+docker compose logs -f matricula turmas financeiro
+```
+
+### 5. Desligar
+
+```sh
+docker compose down       # desliga e mantém os dados
+docker compose down -v    # desliga e apaga tudo (bancos e filas)
+```
+
 ## Fluxo principal
 
 1. O aluno faz `POST /matriculas`, e a API responde **202 Accepted** com o id do pedido.
@@ -92,20 +146,12 @@ stateDiagram-v2
     CANCELADA --> CANCELADA: CobrancaAprovada atrasada → EstornarCobranca
 ```
 
-## Como rodar
+## Detalhes de execução
 
-Pré-requisitos: **Docker** e um shell `sh` para os scripts. No Windows, use o Git Bash.
+O passo a passo para subir o ambiente está no início deste README. Nada da infraestrutura é criado
+à mão: tudo vem do [docker-compose.yml](docker-compose.yml) e do [infra/init.sh](infra/init.sh).
 
-```sh
-docker compose up -d --build       # sobe o sistema inteiro
-docker compose logs -f matricula turmas financeiro
-```
-
-O `docker compose up` sobe o MiniStack, roda o script [infra/init.sh](infra/init.sh)
-(cria filas, DLQs, tópico, assinaturas, bucket e segredos), sobe os 3 bancos com as tabelas
-e depois os 3 serviços. Nada é criado à mão.
-
-Os 3 serviços ficam no profile `servicos` do compose, ativado pelo arquivo [.env](.env)
+Os 3 serviços e o front-end ficam no profile `servicos` do compose, ativado pelo arquivo [.env](.env)
 (`COMPOSE_PROFILES=servicos`). Para subir só a infraestrutura, sem os serviços (para debugar):
 
 ```sh
